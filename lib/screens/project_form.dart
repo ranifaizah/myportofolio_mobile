@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'package:myportofolio_mobile/models/experience.dart';
@@ -22,7 +22,7 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
   String _category = 'full-time';
   String _thumbnail = '';
 
-  DateTime _startedAt = DateTime.now();
+  DateTime _startedAt = DateUtils.dateOnly(DateTime.now());
   DateTime? _endedAt;
 
   bool _isSubmitting = false;
@@ -44,9 +44,12 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
       lastDate: DateTime.now(),
     );
 
-    if (date != null) {
+    if (date != null && mounted) {
       setState(() {
         _startedAt = date;
+        if (_endedAt != null && _endedAt!.isBefore(date)) {
+          _endedAt = null;
+        }
       });
     }
   }
@@ -59,7 +62,7 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
       lastDate: DateTime.now(),
     );
 
-    if (date != null) {
+    if (date != null && mounted) {
       setState(() {
         _endedAt = date;
       });
@@ -67,7 +70,7 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
   }
 
   Future<void> _saveProject() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (_isSubmitting || !_formKey.currentState!.validate()) return;
 
     FocusScope.of(context).unfocus();
 
@@ -135,7 +138,7 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
           ),
         );
 
-        Navigator.pop(context);
+        await ensureLoggedIn(context);
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -321,7 +324,7 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
                     ),
                     child: _isSubmitting
                         ? const CircularProgressIndicator(color: Colors.white)
-                        : const Text('SIMPAN EXPERIENCE'),
+                        : const Text('Save'),
                   ),
                 ),
               ],
