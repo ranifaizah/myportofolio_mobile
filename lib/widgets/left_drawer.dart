@@ -1,7 +1,8 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'package:myportofolio_mobile/screens/menu.dart';
+import 'package:myportofolio_mobile/screens/experience_list_screen.dart';
 import 'package:myportofolio_mobile/screens/project_form.dart';
 import 'package:myportofolio_mobile/screens/login_page.dart';
 import 'package:myportofolio_mobile/services/auth_state.dart';
@@ -53,19 +54,29 @@ class LeftDrawer extends StatelessWidget {
             },
           ),
 
+          ListTile(
+            leading: const Icon(Icons.list_alt),
+            title: const Text('View Experiences'),
+            onTap: () {
+              final navigator = Navigator.of(context);
+              navigator.pop();
+              navigator.push(
+                MaterialPageRoute(builder: (_) => const ExperienceListScreen()),
+              );
+            },
+          ),
           // Menu Add Project
           ListTile(
             leading: const Icon(Icons.add_circle_outline),
             title: const Text('Add Project'),
             onTap: () async {
-              Navigator.pop(context);
-
+              final navigator = Navigator.of(context);
               final allowed = await ensureLoggedIn(context);
 
               if (!context.mounted || !allowed) return;
 
-              Navigator.push(
-                context,
+              navigator.pop();
+              navigator.push(
                 MaterialPageRoute(
                   builder: (context) => const ProjectFormPage(),
                 ),
