@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:myportofolio_mobile/widgets/auth_guard.dart';
+import 'package:myportofolio_mobile/screens/project_form.dart';
+import 'package:myportofolio_mobile/screens/experience_detail_screen.dart';
 import 'package:myportofolio_mobile/models/experience.dart';
 import 'package:myportofolio_mobile/services/api_client.dart';
 
@@ -17,7 +21,7 @@ class _ExperienceListScreenState extends State<ExperienceListScreen> {
   void initState() {
     super.initState();
 
-    _apiClient = ApiClient();
+    _apiClient = context.read<ApiClient>();
     _experiencesFuture = _apiClient.getExperiences();
   }
 
@@ -28,19 +32,30 @@ class _ExperienceListScreenState extends State<ExperienceListScreen> {
       _experiencesFuture = future;
     });
 
-    await future;
-  }
-
-  @override
-  void dispose() {
-    _apiClient.dispose();
-    super.dispose();
+    try {
+      await future;
+    } catch (_) {
+      // FutureBuilder menampilkan error.
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('My Experiences')),
+      floatingActionButton: FloatingActionButton(
+        tooltip: 'Add Experience',
+        onPressed: () async {
+          final allowed = await ensureLoggedIn(context);
+          if (!context.mounted || !allowed) return;
+          final saved = await Navigator.push<bool>(
+            context,
+            MaterialPageRoute(builder: (_) => const ProjectFormPage()),
+          );
+          if (mounted && saved == true) await _reload();
+        },
+        child: const Icon(Icons.add),
+      ),
 
       body: FutureBuilder<List<Experience>>(
         future: _experiencesFuture,
@@ -64,7 +79,7 @@ class _ExperienceListScreenState extends State<ExperienceListScreen> {
                     const SizedBox(height: 12),
                     ElevatedButton(
                       onPressed: _reload,
-                      child: const Text('Coba Lagi'),
+                      child: const Text('Retry'),
                     ),
                   ],
                 ),
@@ -90,6 +105,7 @@ class _ExperienceListScreenState extends State<ExperienceListScreen> {
           return RefreshIndicator(
             onRefresh: _reload,
             child: ListView.builder(
+              physics: const AlwaysScrollableScrollPhysics(),
               itemCount: experiences.length,
               itemBuilder: (context, index) {
                 final experience = experiences[index];
@@ -135,52 +151,6 @@ class _ExperienceListScreenState extends State<ExperienceListScreen> {
             ),
           );
         },
-      ),
-    );
-  }
-}
-
-// Halaman detail Experience
-class ExperienceDetailScreen extends StatelessWidget {
-  final Experience experience;
-
-  const ExperienceDetailScreen({super.key, required this.experience});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Detail Experience')),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              experience.title,
-              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 12),
-
-            Text('Kategori: ${experience.category}'),
-            const SizedBox(height: 12),
-
-            Text(experience.description),
-            const SizedBox(height: 12),
-
-            Text('Mulai: ${experience.startedAt}'),
-            Text('Selesai: ${experience.endedAt ?? "Masih berlangsung"}'),
-
-            if (experience.thumbnail != null &&
-                experience.thumbnail!.isNotEmpty) ...[
-              const SizedBox(height: 20),
-              Image.network(
-                experience.thumbnail!,
-                errorBuilder: (context, error, stackTrace) =>
-                    const Text('Gambar tidak dapat dimuat'),
-              ),
-            ],
-          ],
-        ),
       ),
     );
   }
