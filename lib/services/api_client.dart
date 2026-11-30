@@ -15,26 +15,34 @@ class ApiException implements Exception {
 }
 
 class ApiClient {
-  ApiClient({http.Client? client, this.baseUrl = apiBaseUrl})
-    : _client = client ?? http.Client();
+  ApiClient({http.Client? client, String? baseUrl})
+    : baseUrl = baseUrl ?? apiBaseUrl,
+      _client = client ?? http.Client();
 
   final http.Client _client;
   final String baseUrl;
 
-  Uri _uri(String path) => Uri.parse('$baseUrl$path');
+  Uri _uri(String path) =>
+      Uri.parse('${baseUrl.replaceFirst(RegExp(r'/$'), '')}$path');
 
   // GET: Mengambil daftar Experience dari Django
   Future<List<Experience>> getExperiences() async {
     final response = await _client.get(
       _uri('/api/v1/experiences/'),
-      headers: const {'Accept': 'application/json'},
+      headers: {'Accept': 'application/json'},
     );
 
     _ensureSuccess(response);
 
-    final decoded = jsonDecode(response.body) as List<dynamic>;
+    final decoded = jsonDecode(response.body);
+    final items = decoded is Map<String, dynamic>
+        ? decoded['results']
+        : decoded;
+    if (items is! List) {
+      throw const FormatException('Format daftar Experience tidak valid');
+    }
 
-    return decoded
+    return items
         .map((item) => Experience.fromJson(item as Map<String, dynamic>))
         .toList();
   }
@@ -44,6 +52,9 @@ class ApiClient {
     Experience experience, {
     required String token,
   }) async {
+    if (token.trim().isEmpty) {
+      throw const ApiException(401, 'Login required');
+    }
     final response = await _client.post(
       _uri('/api/v1/experiences/'),
       headers: {
