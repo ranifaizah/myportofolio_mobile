@@ -1,7 +1,8 @@
-/// Base URL untuk Django REST API.
-///
-/// Chrome / Flutter Web menggunakan localhost.
-const String apiBaseUrl = String.fromEnvironment(
-  'API_BASE_URL',
-  defaultValue: 'http://localhost:8000',
-);
+import 'package:flutter/foundation.dart';
+
+const _configuredUrl = String.fromEnvironment('API_BASE_URL');
+final String apiBaseUrl = _configuredUrl.isNotEmpty
+    ? _configuredUrl
+    : (!kIsWeb && defaultTargetPlatform == TargetPlatform.android
+          ? 'http://10.0.2.2:8000'
+          : 'http://localhost:8000');

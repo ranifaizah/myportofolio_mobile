@@ -21,7 +21,7 @@ class Experience {
   factory Experience.fromJson(Map<String, dynamic> json) =>
       _$ExperienceFromJson(json);
 
-  @JsonKey(includeToJson: false)
+  @JsonKey(includeToJson: false, fromJson: _idFromJson)
   final String? id;
 
   final String title;
@@ -30,7 +30,9 @@ class Experience {
 
   final String? thumbnail;
 
+  @JsonKey(toJson: _dateToJson)
   final DateTime startedAt;
+  @JsonKey(toJson: _dateToJson)
   final DateTime? endedAt;
 
   @JsonKey(includeToJson: false)
@@ -44,6 +46,11 @@ class Experience {
 
   @JsonKey(includeToJson: false)
   final String starredByNames;
+
+  static String? _idFromJson(Object? value) => value?.toString();
+
+  static String? _dateToJson(DateTime? value) =>
+      value?.toIso8601String().split('T').first;
 
   Map<String, dynamic> toJson() => _$ExperienceToJson(this);
 }

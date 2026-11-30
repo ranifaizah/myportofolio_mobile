@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 
 import 'package:myportofolio_mobile/services/auth_state.dart';
 import 'package:myportofolio_mobile/services/api_client.dart';
-import 'package:myportofolio_mobile/screens/experience_list_screen.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
